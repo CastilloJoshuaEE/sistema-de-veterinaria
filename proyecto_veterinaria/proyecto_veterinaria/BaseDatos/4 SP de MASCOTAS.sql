@@ -1,0 +1,159 @@
+USE DB_VidaAnimal;
+GO
+-- Procedimiento para insertar una nueva mascota
+CREATE PROCEDURE SP_INSERTAR_MASCOTA
+    @ID_CLIENTE INT,
+    @NOMBRE VARCHAR(50),
+    @ESPECIE VARCHAR(30),
+    @RAZA VARCHAR(50) = NULL,
+    @SEXO CHAR(1),
+    @FECHA_NACIMIENTO DATE = NULL,
+    @PESO DECIMAL(5,2) = NULL,
+    @COLOR VARCHAR(30) = NULL,
+    @FOTO VARBINARY(MAX) = NULL
+AS
+BEGIN
+    INSERT INTO MASCOTA (
+        ID_CLIENTE, NOMBRE, ESPECIE, RAZA, SEXO, 
+        FECHA_NACIMIENTO, PESO, COLOR, FOTO
+    )
+    VALUES (
+        @ID_CLIENTE, @NOMBRE, @ESPECIE, @RAZA, @SEXO, 
+        @FECHA_NACIMIENTO, @PESO, @COLOR, @FOTO
+    );
+    
+    SELECT SCOPE_IDENTITY() AS ID_MASCOTA;
+END;
+GO
+-- Procedimiento para actualizar una mascota
+CREATE PROCEDURE SP_ACTUALIZAR_MASCOTA
+    @ID_MASCOTA INT,
+    @ID_CLIENTE INT,
+    @NOMBRE VARCHAR(50),
+    @ESPECIE VARCHAR(30),
+    @RAZA VARCHAR(50) = NULL,
+    @SEXO CHAR(1) = NULL,
+    @FECHA_NACIMIENTO DATE = NULL,
+    @PESO DECIMAL(5,2) = NULL,
+    @COLOR VARCHAR(30) = NULL,
+    @FOTO VARBINARY(MAX) = NULL
+AS
+BEGIN
+    BEGIN TRY
+        UPDATE MASCOTA
+        SET 
+            ID_CLIENTE = @ID_CLIENTE,
+            NOMBRE = @NOMBRE,
+            ESPECIE = @ESPECIE,
+            RAZA = ISNULL(@RAZA, RAZA),
+            SEXO = ISNULL(@SEXO, SEXO),
+            FECHA_NACIMIENTO = ISNULL(@FECHA_NACIMIENTO, FECHA_NACIMIENTO),
+            PESO = ISNULL(@PESO, PESO),
+            COLOR = ISNULL(@COLOR, COLOR),
+            FOTO = ISNULL(@FOTO, FOTO)
+        WHERE ID_MASCOTA = @ID_MASCOTA;
+        
+        IF @@ROWCOUNT = 0
+            RETURN 0; -- No se actualizó ninguna fila
+        
+        RETURN 1; -- Éxito
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        DECLARE @ErrorSeverity INT = ERROR_SEVERITY();
+        DECLARE @ErrorState INT = ERROR_STATE();
+        
+        RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+        RETURN 0; -- Fallo
+    END CATCH
+END;
+GO
+
+-- Procedimiento para eliminar una mascota
+CREATE PROCEDURE SP_ELIMINAR_MASCOTA
+    @ID_MASCOTA INT
+AS
+BEGIN
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        
+        -- Eliminar primero la ficha médica si existe
+        DELETE FROM FICHA_MEDICA WHERE ID_MASCOTA = @ID_MASCOTA;
+        
+        -- Luego eliminar la mascota
+        DELETE FROM MASCOTA WHERE ID_MASCOTA = @ID_MASCOTA;
+        
+        COMMIT TRANSACTION;
+        RETURN 1; -- Éxito
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+        RETURN 0; -- Fallo
+    END CATCH
+END;
+
+GO
+-- Procedimiento para obtener mascotas por cliente
+CREATE PROCEDURE SP_OBTENER_MASCOTAS_POR_CLIENTE
+    @ID_CLIENTE INT
+AS
+BEGIN
+    IF @ID_CLIENTE = 0
+    BEGIN
+        SELECT M.ID_MASCOTA, M.NOMBRE, M.ESPECIE, M.RAZA, M.SEXO, 
+               M.FECHA_NACIMIENTO, M.PESO, M.COLOR, M.FOTO, M.FECHA_REGISTRO,
+               C.NOMBRE + ' ' + C.APELLIDO AS NOMBRE_DUENO,
+               C.CEDULA AS CEDULA_CLIENTE,
+               C.ID_CLIENTE
+        FROM MASCOTA M
+        INNER JOIN CLIENTE C ON M.ID_CLIENTE = C.ID_CLIENTE
+    END
+    ELSE
+    BEGIN
+        SELECT M.ID_MASCOTA, M.NOMBRE, M.ESPECIE, M.RAZA, M.SEXO, 
+               M.FECHA_NACIMIENTO, M.PESO, M.COLOR, M.FOTO, M.FECHA_REGISTRO,
+               C.NOMBRE + ' ' + C.APELLIDO AS NOMBRE_DUENO,
+               C.CEDULA AS CEDULA_CLIENTE,
+               C.ID_CLIENTE
+        FROM MASCOTA M
+        INNER JOIN CLIENTE C ON M.ID_CLIENTE = C.ID_CLIENTE
+        WHERE M.ID_CLIENTE = @ID_CLIENTE;
+    END
+END;
+GO
+CREATE OR ALTER PROCEDURE SP_OBTENER_MASCOTA_POR_ID
+    @ID_MASCOTA INT
+AS
+BEGIN
+    SELECT 
+        M.ID_MASCOTA, 
+        M.NOMBRE AS NOMBRE,
+        M.ESPECIE,
+        M.RAZA,
+        M.SEXO,
+        M.FECHA_NACIMIENTO,
+        M.PESO,
+        M.COLOR,
+        M.FOTO,
+        M.FECHA_REGISTRO,
+        C.ID_CLIENTE,
+        C.NOMBRE + ' ' + C.APELLIDO AS NOMBRE_DUENO,
+        C.CEDULA AS CEDULA_CLIENTE,
+        C.TELEFONO AS TELEFONO_CLIENTE
+    FROM 
+        MASCOTA M
+    INNER JOIN 
+        CLIENTE C ON M.ID_CLIENTE = C.ID_CLIENTE
+    WHERE 
+        M.ID_MASCOTA = @ID_MASCOTA;
+END
+
+GO
+CREATE PROCEDURE SP_OBTENER_FOTO_MASCOTA
+    @ID_MASCOTA INT
+AS
+BEGIN
+    SELECT FOTO FROM MASCOTA WHERE ID_MASCOTA = @ID_MASCOTA;
+END;
+GO
+SELECT * FROM MASCOTA;

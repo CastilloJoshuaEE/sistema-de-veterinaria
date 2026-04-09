@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- No pongas esto si no agregas manualmente el atributo -->
+    <!-- <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute> -->
+
+    <AssemblyName>proyecto_veterinaria</AssemblyName>
+    <AssemblyTitle>CapaPresentacion</AssemblyTitle>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>MiEmpresa</Company>
+    <Product>MiProducto</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="CapaPresentacion\frmAtencionMedica.cs~RF197fbaf0.TMP" />
+    <None Remove="CapaPresentacion\FrmSistema.cs~RF11b222e7.TMP" />
+    <None Remove="CapaPresentacion\xs00cshi.2qa~" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="CapaPresentacion\Properties\Resources.resx">
+      <Generator></Generator>
+      <CustomToolNamespace>proyecto_veterinaria.CapaPresentacion.Properties</CustomToolNamespace>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,113 @@
+# =========================
+# Build results
+# =========================
+bin/
+obj/
+out/
+build/
+publish/
+Debug/
+Release/
+
+# =========================
+# Visual Studio
+# =========================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vcxproj.user
+
+# =========================
+# Rider / JetBrains
+# =========================
+.idea/
+*.sln.iml
+
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# NuGet
+# =========================
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# =========================
+# Entity Framework
+# =========================
+*.dbmdl
+*.jfm
+
+# =========================
+# ASP.NET / .NET
+# =========================
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# =========================
+# Secrets
+# =========================
+secrets.json
+*.pfx
+*.key
+*.pem
+*.snk
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# =========================
+# Temporary files
+# =========================
+*.tmp
+*.temp
+*.cache
+*.bak
+
+# =========================
+# Test results
+# =========================
+TestResults/
+*.trx
+
+# =========================
+# Windows Forms Designer
+# =========================
+*.Designer.cs.cache
+
+# =========================
+# Resharper
+# =========================
+_ReSharper*/
+*.DotSettings.user
+
+# =========================
+# Dotnet CLI
+# =========================
+.dotnet/
+
+# =========================
+# Node modules (si usas frontend)
+# =========================
+node_modules/
+npm-debug.log
+yarn-error.log
